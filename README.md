@@ -68,9 +68,6 @@ cargo test
 | POST   | `/api/analyze/file` | Analyze an uploaded SQL file |
 | GET    | `/api/health`       | Health check                 |
 
-## 📸 Preview
-
-Add screenshots or a demo GIF here after deployment.
 
 ## 🚀 Future Improvements
 
