@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueryLens — Find what's slowing down your SQL</title>
+<meta name="description" content="Paste or upload a SQL query and get instant, specific feedback on performance and correctness issues — no database connection required.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="/" class="logo"><span class="mark"></span>QueryLens</a>
+    <div class="nav-links">
+      <a href="#tool">Analyze</a>
+      <a href="#rules">What it checks</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section class="hero" id="tool">
+    <div class="eyebrow">Static SQL analysis · no database connection needed</div>
+    <h1>Find what's slowing down your SQL before it ships.</h1>
+    <p class="sub">Paste a query or upload a .sql file. QueryLens checks it against common performance and correctness anti-patterns — missing WHERE clauses, unindexable LIKE patterns, N+1 shapes, and more — in under a second.</p>
+
+    <div class="tool-panel">
+      <div class="tool-tabs">
+        <button class="tool-tab active" data-tab="paste">Paste SQL</button>
+        <button class="tool-tab" data-tab="upload">Upload file</button>
+      </div>
+
+      <div class="tool-body">
+        <div class="tab-panel" data-panel="paste">
+          <textarea id="sql-input" placeholder="SELECT * FROM users WHERE email LIKE '%@gmail.com';
+
+-- Paste one or more queries, separated by semicolons."></textarea>
+        </div>
+
+        <div class="tab-panel" data-panel="upload" style="display:none;">
+          <div class="upload-zone" id="upload-zone">
+            <div><strong>Click to choose a file</strong> or drag and drop</div>
+            <div style="margin-top:6px; font-size:13px;">.sql files, up to 2MB</div>
+            <input type="file" id="file-input" accept=".sql,text/plain">
+          </div>
+          <div class="upload-filename" id="upload-filename" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="tool-footer">
+        <span class="hint">⌘/Ctrl + Enter to analyze</span>
+        <button class="btn btn-primary" id="analyze-btn">Analyze query</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="error-banner" style="display:none;"></div>
+
+    <div class="results" id="results"></div>
+  </section>
+
+  <section class="rules-section" id="rules">
+    <div class="section-label">Reference</div>
+    <h2>What QueryLens checks for</h2>
+
+    <div class="rules-grid">
+      <div class="rule-card">
+        <span class="rule-sev critical">Critical</span>
+        <code>missing-where-update</code>
+        <p>UPDATE with no WHERE clause — updates every row in the table.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev critical">Critical</span>
+        <code>missing-where-delete</code>
+        <p>DELETE with no WHERE clause — deletes every row in the table.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev critical">Critical</span>
+        <code>cartesian-join</code>
+        <p>Comma-joined tables with no linking WHERE — produces every row × every row.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev critical">Critical</span>
+        <code>n-plus-one</code>
+        <p>Same query shape repeated 3+ times — classic fetch-in-a-loop pattern.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev warning">Warning</span>
+        <code>select-star</code>
+        <p>SELECT * instead of explicit columns — more data than you need, fragile to schema changes.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev warning">Warning</span>
+        <code>like-leading-wildcard</code>
+        <p>LIKE '%...' can't use a standard B-tree index — forces a full scan.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev warning">Warning</span>
+        <code>function-on-indexed-column</code>
+        <p>WHERE LOWER(col) = ... wraps the column so a standard index can't be used.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev info">Info</span>
+        <code>or-chain-should-be-in</code>
+        <p>col = a OR col = b OR col = c reads cleaner — and is easier to maintain — as IN (...).</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-sev info">Info</span>
+        <code>missing-limit</code>
+        <p>SELECT with no WHERE and no LIMIT — fetches the entire table, unbounded.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%;">
+    <span>QueryLens — a standalone tool, built alongside InfraEngine</span>
+    <span>Pure Rust analysis engine</span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
